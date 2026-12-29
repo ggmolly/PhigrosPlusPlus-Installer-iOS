@@ -1,0 +1,13 @@
+Package: sh.molly.phigrosplusplus.installer
+Name: Phigros++ Installer
+Version: 0.1.1
+Architecture: iphoneos-arm64
+Section: Applications
+Depends: firmware (>= 15.0), mobilesubstrate, ldid, uikittools
+Maintainer: ggmolly
+Author: ggmolly
+Homepage: https://phigros.tools
+Icon: @REPO@/CydiaIcon.png
+Depiction: @REPO@/#package
+SileoDepiction: @REPO@/sileo.json
+Description: Turns the Phigros on your device into Phigros++, a modded copy that lives next to the game

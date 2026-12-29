@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phigros++ for jailbroken iPhones and iPads</title>
+<meta name="description" content="Replays, multiplayer rooms, friends, fan charts and mods in Phigros, from Sileo or Zebra.">
+<link rel="icon" href="CydiaIcon.png">
+<style>
+@font-face { font-family: Saira; src: url(Saira.ttf); font-weight: 100 900; font-display: swap }
+:root { color-scheme: dark }
+body { margin: 0; background: #000; color: #fff; font: 1.0625rem/1.55 Saira, system-ui, sans-serif }
+main { max-width: 44rem; margin: auto; padding-bottom: 3rem }
+main > :not(img, .shots) { margin-inline: 1.25rem }
+img { display: block; width: 100%; height: auto }
+h1 { font-size: 1.75rem; font-weight: 500; line-height: 1.2; margin-block: 1.75rem .75rem }
+h2 { font-size: 1.25rem; font-weight: 500; margin-block: 2rem .5rem }
+p, li { color: #ffffffc4; max-width: 38rem }
+ul { padding-left: 1.1rem }
+strong { color: #fff; font-weight: 500 }
+a { color: #8fdcff }
+a:focus-visible { outline: 2px solid #8fdcff; outline-offset: 4px }
+.add { display: flex; flex-wrap: wrap; gap: .75rem 1rem; margin-block: 1.75rem }
+.add a { margin-left: .4rem; padding: .7rem 1.75rem; background: #fff; color: #000; font-weight: 600;
+  text-decoration: none; transform: skewX(-15deg) }
+.add a + a { background: #ffffff2b; color: #fff }
+.add p { flex-basis: 100%; margin: .5rem 0 0 }
+.add span { display: block; transform: skewX(15deg) }
+code { font: inherit; color: #fff; user-select: all }
+/* package managers show this page as the package's (#package), where the source is already added */
+main:target .add { display: none }
+.shots { display: flex; gap: .75rem; overflow-x: auto; padding: .5rem 1.25rem; scroll-snap-type: x proximity }
+.shots img { width: min(80vw, 27rem); scroll-snap-align: center }
+</style>
+<main id="package">
+  <img src="https://raw.githubusercontent.com/ggmolly/PhigrosPlusPlus/HEAD/assets/banner.webp" alt="" width="1600" height="480">
+  <h1>Phigros++ Installer</h1>
+  <p>Replays, multiplayer rooms, friends, fan charts and mods in Phigros, on your jailbroken iPhone or iPad.</p>
+  <div class="add">
+    <a href="sileo://source/@REPO@/"><span>Add to Sileo</span></a>
+    <a href="zbra://sources/add/@REPO@/"><span>Add to Zebra</span></a>
+    <p>In another package manager, add the source <code>@REPO@/</code></p>
+  </div>
+  <div class="shots" tabindex="0" role="region" aria-label="Screenshots">
+    <img src="https://raw.githubusercontent.com/ggmolly/PhigrosPlusPlus/HEAD/assets/fancharts.webp" alt="The fan charts chapter" width="1600" height="1068" loading="lazy">
+    <img src="https://raw.githubusercontent.com/ggmolly/PhigrosPlusPlus/HEAD/assets/hud.webp" alt="A song with the HUD: grade, accuracy and the hit error bar" width="1600" height="1068" loading="lazy">
+    <img src="https://raw.githubusercontent.com/ggmolly/PhigrosPlusPlus/HEAD/assets/replays.webp" alt="The replays of a chart" width="1600" height="1068" loading="lazy">
+    <img src="https://raw.githubusercontent.com/ggmolly/PhigrosPlusPlus/HEAD/assets/room.webp" alt="A room's lobby" width="1600" height="1068" loading="lazy">
+  </div>
+  <h2>What's inside</h2>
+  <ul>
+    <li><strong>Rooms</strong> where up to 8 players play the same chart at once</li>
+    <li><strong>Replays</strong> of every play, to watch again or challenge a friend with</li>
+    <li><strong>Fan charts</strong> from PhiZone and Phira, played as a chapter of the game</li>
+    <li><strong>Friends</strong> who see each other online and watch each other play live</li>
+    <li><strong>Modifiers</strong>, a chart editor, and mods to install from inside the game</li>
+  </ul>
+  <h2>What you need</h2>
+  <ul>
+    <li>iOS or iPadOS 15 or later with a rootless jailbreak, such as Dopamine</li>
+    <li>Phigros, installed on the device</li>
+  </ul>
+  <h2>After installing</h2>
+  <p>Open Phi++ Installer and tap Install Phigros++. It goes next to Phigros, which stays as it is.</p>
+  <p><a href="https://phigros.tools">phigros.tools</a> · <a href="https://github.com/ggmolly/PhigrosPlusPlus-Installer-iOS">Source code</a></p>
+</main>

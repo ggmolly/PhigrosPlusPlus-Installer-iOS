@@ -1,0 +1,7 @@
+Origin: Phigros++
+Label: Phigros++
+Suite: stable
+Codename: ios
+Architectures: iphoneos-arm64
+Components: main
+Description: Phigros++ for jailbroken iOS

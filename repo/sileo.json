@@ -1,0 +1,45 @@
+{
+  "class": "DepictionTabView",
+  "minVersion": "0.4",
+  "headerImage": "https://raw.githubusercontent.com/ggmolly/PhigrosPlusPlus/HEAD/assets/banner.webp",
+  "tintColor": "#8e6ff7",
+  "tabs": [
+    {
+      "class": "DepictionStackView",
+      "tabname": "Details",
+      "views": [
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "Replays, multiplayer rooms, friends, fan charts and mods in Phigros, on your jailbroken iPhone or iPad."
+        },
+        {
+          "class": "DepictionScreenshotsView",
+          "itemCornerRadius": 6,
+          "itemSize": "{300, 200}",
+          "screenshots": [
+            { "url": "https://raw.githubusercontent.com/ggmolly/PhigrosPlusPlus/HEAD/assets/fancharts.webp", "accessibilityText": "The fan charts chapter" },
+            { "url": "https://raw.githubusercontent.com/ggmolly/PhigrosPlusPlus/HEAD/assets/hud.webp", "accessibilityText": "A song with the HUD: grade, accuracy and the hit error bar" },
+            { "url": "https://raw.githubusercontent.com/ggmolly/PhigrosPlusPlus/HEAD/assets/replays.webp", "accessibilityText": "The replays of a chart" },
+            { "url": "https://raw.githubusercontent.com/ggmolly/PhigrosPlusPlus/HEAD/assets/room.webp", "accessibilityText": "A room's lobby" }
+          ]
+        },
+        { "class": "DepictionHeaderView", "title": "What's inside" },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "* **Rooms** where up to 8 players play the same chart at once\n* **Replays** of every play, to watch again or challenge a friend with\n* **Fan charts** from PhiZone and Phira, played as a chapter of the game\n* **Friends** who see each other online and watch each other play live\n* **Modifiers**, a chart editor, and mods to install from inside the game"
+        },
+        { "class": "DepictionHeaderView", "title": "What you need" },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "* iOS or iPadOS 15 or later with a rootless jailbreak, such as Dopamine\n* Phigros, installed on the device"
+        },
+        { "class": "DepictionHeaderView", "title": "After installing" },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "Open Phi++ Installer and tap Install Phigros++. It goes next to Phigros, which stays as it is."
+        },
+        { "class": "DepictionTableButtonView", "title": "phigros.tools", "action": "https://phigros.tools" }
+      ]
+    }
+  ]
+}

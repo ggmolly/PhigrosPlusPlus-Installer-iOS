@@ -1,0 +1,7 @@
+#!/var/jb/bin/sh
+# without the tweak Phigros++ would be the game again, so it goes with the installer
+[ "$1" = remove ] || exit 0
+for app in "Phigros++" "Phigros++ Installer"; do
+  uicache -u "/var/jb/Applications/$app.app"
+done
+rm -rf "/var/jb/Applications/Phigros++.app"

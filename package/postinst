@@ -1,0 +1,5 @@
+#!/var/jb/bin/sh
+# the installer runs as mobile, which can't make an app next to the others: it fills this one
+mkdir -p "/var/jb/Applications/Phigros++.app"
+chown mobile:mobile "/var/jb/Applications/Phigros++.app"
+uicache -p "/var/jb/Applications/Phigros++ Installer.app"
