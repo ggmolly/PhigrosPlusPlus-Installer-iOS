@@ -336,7 +336,7 @@ static void fill(UIView *outer, UIView *inner, UIEdgeInsets by) {
   // beta, with Stable picked) goes back to the channel's release, never to the built-in one because github is away
   NSString *from = versionOf(PLUS);
   BOOL ahead = !_release && ours && newer(ours.version, release.version);
-  _open = [version isEqual:from] && (ahead || ours.native == release.native) && readsSave();
+  _open = [version isEqual:from] && (ahead || ours.native == release.native) && readsSave() && (!_release || hasDiscord());
   BOOL back = !_open && ours && _release && newer(ours.version, release.version);
   NSString *title = _open ? @"Open Phigros++" : back ? [@"Go back to Phigros++ " stringByAppendingString:release.version]
                     : from ? @"Update Phigros++" : @"Install Phigros++";

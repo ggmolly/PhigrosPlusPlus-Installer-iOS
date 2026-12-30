@@ -1,6 +1,6 @@
 Package: sh.molly.phigrosplusplus.installer
 Name: Phigros++ Installer
-Version: 0.1.1
+Version: 0.1.2
 Architecture: iphoneos-arm64
 Section: Applications
 Depends: firmware (>= 15.0), mobilesubstrate, ldid, uikittools

@@ -1,5 +1,7 @@
+#import <CommonCrypto/CommonDigest.h>
 #import "release.h"
 
+NSString *const LIBRARY = @"libphigrospp.dylib", *const DISCORD = @"libdiscord_partner_sdk.dylib";
 static NSString *const RELEASES = @"https://github.com/ggmolly/PhigrosPlusPlus/releases/";
 // github's latest release is never a pre-release, so betas are found in the newest releases, as the game does
 static NSString *const NEWEST = @"https://api.github.com/repos/ggmolly/PhigrosPlusPlus/releases?per_page=10";
@@ -33,6 +35,25 @@ static BOOL trusted(NSData *signedPack) {
   const uint8_t *bytes = signedPack.bytes;
   return signedPack.length > SIGNATURE &&
          !cced25519_verify(ccsha512_di(), signedPack.length - SIGNATURE, bytes + SIGNATURE, bytes, key);
+}
+
+// discord's sdk binds CMCopyDictionaryOfAttachments to libswiftCoreMedia, which older ios (16) doesn't give it from: its
+// lazy bind looks it up in every loaded image instead (BIND_SPECIAL_DYLIB_FLAT_LOOKUP), as mod/scripts/ipa.ts does
+static NSData *discordSDK(NSURL *url, NSString *sha256, NSError **error) {
+  NSMutableData *sdk = [NSMutableData dataWithContentsOfURL:url options:0 error:error];
+  if (!sdk) return nil;
+  uint8_t digest[CC_SHA256_DIGEST_LENGTH];
+  CC_SHA256(sdk.bytes, (CC_LONG)sdk.length, digest);
+  NSMutableString *hex = [NSMutableString string];
+  for (size_t i = 0; i < sizeof digest; i++) [hex appendFormat:@"%02x", digest[i]];
+  if (![hex isEqual:sha256]) {
+    *error = failure(@"the Discord SDK isn't the one this Phigros++ goes with");
+    return nil;
+  }
+  static const char bind[] = "\x18\x40_CMCopyDictionaryOfAttachments";
+  NSRange found = [sdk rangeOfData:[NSData dataWithBytes:bind length:sizeof bind] options:0 range:NSMakeRange(0, sdk.length)];
+  [sdk replaceBytesInRange:NSMakeRange(found.location, 1) withBytes:"\x3e"];
+  return sdk;
 }
 
 @implementation Release {
@@ -96,8 +117,9 @@ static BOOL trusted(NSData *signedPack) {
 }
 
 // what mod/scripts/build-ios.ts packed, behind its signature: a "phigros++ ios 2 <version>" line, then
-// "<name>\n<size>\n<bytes>" per file, the libraries being named by their game's version
-- (NSData *)libraryFor:(NSString *)game error:(NSError **)error {
+// "<name>\n<size>\n<bytes>" per file, the libraries being named by their game's version and "discord" being the sha256
+// of the sdk next to the pack
+- (NSDictionary<NSString *, NSData *> *)librariesFor:(NSString *)game error:(NSError **)error {
   NSURL *url = [NSURL URLWithString:[_download stringByAppendingString:@"phigrospp.ios"]];
   NSData *pack = _download ? [NSData dataWithContentsOfURL:url options:0 error:error] : resource(@"phigrospp.ios");
   if (!pack) return nil;
@@ -116,14 +138,22 @@ static BOOL trusted(NSData *signedPack) {
     *error = failure(@"the release is for a newer installer");
     return nil;
   }
+  NSData *library, *sha256;
   while (at < pack.length) {
     NSString *name = line();
     NSUInteger size = line().integerValue;
-    if ([name isEqual:game]) return [pack subdataWithRange:NSMakeRange(at, size)];
+    if ([name isEqual:game]) library = [pack subdataWithRange:NSMakeRange(at, size)];
+    if ([name isEqual:@"discord"]) sha256 = [pack subdataWithRange:NSMakeRange(at, size)];
     at += size;
   }
-  *error = failure([NSString stringWithFormat:@"Phigros++ %@ doesn't run on Phigros %@", _version, game]);
-  return nil;
+  if (!library) {
+    *error = failure([NSString stringWithFormat:@"Phigros++ %@ doesn't run on Phigros %@", _version, game]);
+    return nil;
+  }
+  if (!_download) return @{LIBRARY : library};
+  NSData *sdk = discordSDK([NSURL URLWithString:[_download stringByAppendingString:DISCORD]],
+                           [[NSString alloc] initWithData:sha256 encoding:NSUTF8StringEncoding], error);
+  return sdk ? @{LIBRARY : library, DISCORD : sdk} : nil;
 }
 
 @end

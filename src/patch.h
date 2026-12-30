@@ -8,11 +8,13 @@ NSString *installed(NSString *identifier);
 NSString *versionOf(NSString *identifier);
 /** whether Phigros++ may read the save of the game installed now: ios moves it when the game is installed again */
 BOOL readsSave(void);
+/** whether Phigros++ has Discord's SDK, which shows what's played as the player's Discord status */
+BOOL hasDiscord(void);
 /** the release Phigros++ was patched with, nil when it isn't installed */
 Release *patched(void);
 /**
- * copies the installed game as Phigros++, its own app next to it with the ++ on its icon and the release's library, and
- * shows it on the home screen. tells how far it is, from 0 to 1
+ * copies the installed game as Phigros++, its own app next to it with the ++ on its icon and the release's libraries,
+ * and shows it on the home screen. tells how far it is, from 0 to 1
  */
 BOOL patch(Release *release, void (^progress)(NSString *step, double fraction), NSError **error);
 /** opens an installed app */

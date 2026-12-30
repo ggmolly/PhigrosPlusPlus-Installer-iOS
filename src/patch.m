@@ -6,7 +6,7 @@
 NSString *const GAME = @"games.Pigeon.Phigros", *const PLUS = @"sh.molly.phigrosplusplus";
 // made by package/postinst for the installer to write in, as jailbreaks show the apps of this folder
 static NSString *const COPY = @"/var/jb/Applications/Phigros++.app";
-static NSString *const LIBRARY = @"Frameworks/libphigrospp.dylib";
+static NSString *const FRAMEWORKS = @"Frameworks";
 // what the copy's Info.plist calls the game's save, for tweak.m
 static NSString *const SAVE = @"PHIGROSPP_GAME_SAVE";
 
@@ -36,7 +36,12 @@ NSString *versionOf(NSString *identifier) {
 
 Release *patched(void) {
   NSString *app = installed(PLUS);
-  return app ? [Release ofLibrary:[app stringByAppendingPathComponent:LIBRARY]] : nil;
+  return app ? [Release ofLibrary:[NSString pathWithComponents:@[ app, FRAMEWORKS, LIBRARY ]]] : nil;
+}
+
+BOOL hasDiscord(void) {
+  NSString *app = installed(PLUS);
+  return app && [NSFileManager.defaultManager fileExistsAtPath:[NSString pathWithComponents:@[ app, FRAMEWORKS, DISCORD ]]];
 }
 
 // the game's save, in the form sandboxes know it by (/private/var/...), empty when it has none
@@ -134,8 +139,8 @@ static BOOL drawIcons(NSString *game, NSMutableDictionary *info, NSError **error
   return YES;
 }
 
-static BOOL fill(NSData *data, void (^progress)(NSString *step, double fraction), NSError **error) {
-  NSString *game = installed(GAME), *library = [COPY stringByAppendingPathComponent:LIBRARY], *save = gameSave();
+static BOOL fill(NSDictionary<NSString *, NSData *> *libraries, void (^progress)(NSString *step, double fraction), NSError **error) {
+  NSString *game = installed(GAME), *save = gameSave();
   NSMutableDictionary *plist = [info(game) mutableCopy];
   NSString *name = plist[@"CFBundleExecutable"], *executable = [COPY stringByAppendingPathComponent:name];
   NSString *fresh = [executable stringByAppendingString:@".new"];
@@ -149,16 +154,23 @@ static BOOL fill(NSData *data, void (^progress)(NSString *step, double fraction)
     @"UIFileSharingEnabled" : @YES, // Documents/phigros++ in the Files app, to add mods and charts
     @"LSSupportsOpeningDocumentsInPlace" : @YES,
     @"CADisableMinimumFrameDurationOnPhone" : @YES, // 120 Hz on iphones that have it
-    @"CFBundleURLTypes" : @[ @{@"CFBundleURLName" : @"Phigros++", @"CFBundleURLSchemes" : @[ @"phigrospp" ]} ],
+    // the discord app comes back with discord-<the application of phigros.tools' bot>, and the sdk asks ios whether
+    // that app is installed
+    @"CFBundleURLTypes" : @[ @{@"CFBundleURLName" : @"Phigros++", @"CFBundleURLSchemes" : @[ @"phigrospp", @"discord-1581744158765220013" ]} ],
+    @"LSApplicationQueriesSchemes" : [plist[@"LSApplicationQueriesSchemes"] ?: @[] arrayByAddingObject:@"discord"],
   }];
+  for (NSString *file in libraries) {
+    NSString *library = [NSString pathWithComponents:@[ COPY, FRAMEWORKS, file ]];
+    if (!([libraries[file] writeToFile:library options:0 error:error] &&
+          run(@[ @"/var/jb/usr/bin/ldid", @"-S", library ], error))) return NO;
+  }
   // of the other apps' data, the copy reads the game's save only
   NSString *entitlements = [NSTemporaryDirectory() stringByAppendingPathComponent:@"copy.plist"];
   NSMutableDictionary *rights = [NSMutableDictionary dictionaryWithContentsOfFile:[NSBundle.mainBundle pathForResource:@"copy.plist" ofType:nil]];
   if (save.length) rights[@"com.apple.security.exception.files.absolute-path.read-only"] = @[ save ];
   // ios keeps an app's data by the name in its signature: with the game's, the copy would open the game's save, so it
   // only gets the executable's name once signed
-  if (!(drawIcons(game, plist, error) && [data writeToFile:library options:0 error:error] &&
-        run(@[ @"/var/jb/usr/bin/ldid", @"-S", library ], error) &&
+  if (!(drawIcons(game, plist, error) &&
         copy([game stringByAppendingPathComponent:name], fresh, ^(__unused size_t size) {}, error) &&
         [rights writeToURL:[NSURL fileURLWithPath:entitlements] error:error] &&
         run(@[ @"/var/jb/usr/bin/ldid", [@"-I" stringByAppendingString:PLUS], [@"-S" stringByAppendingString:entitlements], fresh ], error) &&
@@ -172,9 +184,9 @@ static BOOL fill(NSData *data, void (^progress)(NSString *step, double fraction)
 
 BOOL patch(Release *release, void (^progress)(NSString *step, double fraction), NSError **error) {
   progress([@"Downloading Phigros++ " stringByAppendingString:release.version], 0);
-  NSData *data = [release libraryFor:versionOf(GAME) error:error];
-  if (!data || !emptyCopy(error)) return NO;
-  if (fill(data, progress, error)) return YES;
+  NSDictionary *libraries = [release librariesFor:versionOf(GAME) error:error];
+  if (!libraries || !emptyCopy(error)) return NO;
+  if (fill(libraries, progress, error)) return YES;
   emptyCopy(NULL);
   return NO;
 }
