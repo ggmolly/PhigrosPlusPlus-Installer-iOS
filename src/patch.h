@@ -4,6 +4,8 @@ extern NSString *const GAME, *const PLUS;
 
 /** where an installed app is, nil when it isn't installed */
 NSString *installed(NSString *identifier);
+/** whether Phigros++ was installed by something else, from an IPA: ios keeps a single app of that name */
+BOOL elsewhere(void);
 /** the version an installed app says it is, nil when it isn't installed */
 NSString *versionOf(NSString *identifier);
 /** whether Phigros++ may read the save of the game installed now: ios moves it when the game is installed again */

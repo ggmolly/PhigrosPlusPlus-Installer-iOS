@@ -34,7 +34,8 @@ You need Phigros on an iPhone or iPad with iOS 15 or later and a rootless jailbr
 
 Open [apt.phigros.tools](https://apt.phigros.tools) on it, add the source to Sileo or Zebra and install **Phigros++
 Installer**. Then open **Phi++ Installer** on the home screen and tap **Install Phigros++**. Removing the package removes
-Phigros++ too.
+Phigros++ too. A Phigros++ installed from an IPA has to be deleted first, with its data: to keep the save, turn on "Sync
+to phigros.tools" in it and write down the 16 words.
 
 Without a jailbreak, [phigros.tools](https://phigros.tools/phigrospp?device=ios) patches a decrypted IPA in your browser.
 

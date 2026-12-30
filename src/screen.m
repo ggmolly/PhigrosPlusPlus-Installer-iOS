@@ -261,7 +261,8 @@ static void fill(UIView *outer, UIView *inner, UIEdgeInsets by) {
   uname(&device);
   [self log:[NSString stringWithFormat:@"installer %@, %s, iOS %@", NSBundle.mainBundle.infoDictionary[@"CFBundleShortVersionString"],
                                        device.machine, UIDevice.currentDevice.systemVersion]];
-  [self log:[NSString stringWithFormat:@"phigros %@, phigros++ %@", versionOf(GAME) ?: @"not installed", versionOf(PLUS) ?: @"not installed"]];
+  [self log:[NSString stringWithFormat:@"phigros %@, phigros++ %@%@", versionOf(GAME) ?: @"not installed",
+                                       versionOf(PLUS) ?: @"not installed", elsewhere() ? @" from an IPA" : @""]];
   NSNumber *space;
   [[NSURL fileURLWithPath:NSBundle.mainBundle.bundlePath] getResourceValue:&space forKey:NSURLVolumeAvailableCapacityKey error:nil];
   [self log:[NSString stringWithFormat:@"free %.1f GB", space.doubleValue / 1e9]];
@@ -326,17 +327,20 @@ static void fill(UIView *outer, UIView *inner, UIEdgeInsets by) {
     return [self enable:NO];
   }
   Release *release = _release ?: Release.builtIn, *ours = patched();
-  BOOL supported = [release.games containsObject:version];
+  BOOL supported = [release.games containsObject:version], other = elsewhere();
   _game.text = [@"Phigros " stringByAppendingString:version];
-  _state.text = supported ? (_release ? [@"Supported by Phigros++ " stringByAppendingString:release.version] : @"Supported")
-                : newer(release.games.lastObject, version) ? @"Update Phigros from the App Store first"
-                                                           : @"Not supported by this Phigros++ yet";
-  _state.textColor = argb(supported ? GLOW : WARN);
+  _state.text = !supported ? (newer(release.games.lastObject, version) ? @"Update Phigros from the App Store first"
+                                                                       : @"Not supported by this Phigros++ yet")
+                : other    ? @"Your Phigros++ was installed from an IPA. Delete it to install this one. Its data goes with it: "
+                             @"to keep your save, turn on \"Sync to phigros.tools\" in it first and write down the 16 words."
+                : _release ? [@"Supported by Phigros++ " stringByAppendingString:release.version]
+                           : @"Supported";
+  _state.textColor = argb(supported && !other ? GLOW : WARN);
   // lua updates arrive in game, so only a new game or native version calls for patching again. a newer Phigros++ (a
   // beta, with Stable picked) goes back to the channel's release, never to the built-in one because github is away
   NSString *from = versionOf(PLUS);
   BOOL ahead = !_release && ours && newer(ours.version, release.version);
-  _open = [version isEqual:from] && (ahead || ours.native == release.native) && readsSave() && (!_release || hasDiscord());
+  _open = other || ([version isEqual:from] && (ahead || ours.native == release.native) && readsSave() && (!_release || hasDiscord()));
   BOOL back = !_open && ours && _release && newer(ours.version, release.version);
   NSString *title = _open ? @"Open Phigros++" : back ? [@"Go back to Phigros++ " stringByAppendingString:release.version]
                     : from ? @"Update Phigros++" : @"Install Phigros++";

@@ -34,6 +34,11 @@ NSString *versionOf(NSString *identifier) {
   return app ? info(app)[@"CFBundleShortVersionString"] : nil;
 }
 
+BOOL elsewhere(void) {
+  NSString *app = installed(PLUS);
+  return app && ![app.stringByResolvingSymlinksInPath isEqual:COPY.stringByResolvingSymlinksInPath];
+}
+
 Release *patched(void) {
   NSString *app = installed(PLUS);
   return app ? [Release ofLibrary:[NSString pathWithComponents:@[ app, FRAMEWORKS, LIBRARY ]]] : nil;
@@ -64,14 +69,31 @@ static NSError *failure(NSString *why) {
   return [NSError errorWithDomain:@"phigros++" code:1 userInfo:@{NSLocalizedDescriptionKey : why}];
 }
 
+// the command ends with the file it works on. what it writes to stderr is the only word of why it failed
 static BOOL run(NSArray<NSString *> *command, NSError **error) {
   char *arguments[8] = {0};
   for (NSUInteger i = 0; i < command.count; i++) arguments[i] = (char *)command[i].fileSystemRepresentation;
+  NSString *name = command[0].lastPathComponent, *file = command.lastObject.lastPathComponent;
+  NSPipe *said = [NSPipe pipe];
+  posix_spawn_file_actions_t actions;
+  posix_spawn_file_actions_init(&actions);
+  posix_spawn_file_actions_adddup2(&actions, said.fileHandleForWriting.fileDescriptor, STDERR_FILENO);
   pid_t pid;
-  int status = posix_spawn(&pid, arguments[0], NULL, NULL, arguments, NULL);
-  if (!status) waitpid(pid, &status, 0);
-  if (status) *error = failure([NSString stringWithFormat:@"%@ failed (%d)", command[0].lastPathComponent, WEXITSTATUS(status) ?: WTERMSIG(status)]);
-  return !status;
+  int status, refused = posix_spawn(&pid, arguments[0], &actions, NULL, arguments, NULL);
+  posix_spawn_file_actions_destroy(&actions);
+  [said.fileHandleForWriting closeFile];
+  if (refused) {
+    *error = failure([NSString stringWithFormat:@"iOS didn't run %@: %s", name, strerror(refused)]);
+    return NO;
+  }
+  NSString *why = [[NSString alloc] initWithData:[said.fileHandleForReading readDataToEndOfFile] encoding:NSUTF8StringEncoding];
+  waitpid(pid, &status, 0);
+  if (!status) return YES;
+  BOOL killed = WIFSIGNALED(status);
+  why = [NSString stringWithFormat:@"%@ %@ (%d) on %@\n%@", name, killed ? @"was killed" : @"failed",
+                                   killed ? WTERMSIG(status) : WEXITSTATUS(status), file, why];
+  *error = failure([why stringByTrimmingCharactersInSet:NSCharacterSet.newlineCharacterSet]);
+  return NO;
 }
 
 // in parts, as the game has files of hundreds of MB and the bar follows them
