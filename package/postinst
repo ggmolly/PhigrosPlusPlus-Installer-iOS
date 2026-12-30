@@ -2,4 +2,6 @@
 # the installer runs as mobile, which can't make an app next to the others: it fills this one
 mkdir -p "/var/jb/Applications/Phigros++.app"
 chown mobile:mobile "/var/jb/Applications/Phigros++.app"
+# ios loads apps before they're opened: the installer would run its old code once more, under the new version's name
+killall installer 2>/dev/null
 uicache -p "/var/jb/Applications/Phigros++ Installer.app"
