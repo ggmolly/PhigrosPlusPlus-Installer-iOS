@@ -12,6 +12,8 @@ NSString *versionOf(NSString *identifier);
 BOOL readsSave(void);
 /** whether Phigros++ has Discord's SDK, which shows what's played as the player's Discord status */
 BOOL hasDiscord(void);
+/** where the installed game is and how ios stores its files, for bug reports */
+NSString *gameFiles(void);
 /** the release Phigros++ was patched with, nil when it isn't installed */
 Release *patched(void);
 /**

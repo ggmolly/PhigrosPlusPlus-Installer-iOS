@@ -358,6 +358,7 @@ static void fill(UIView *outer, UIView *inner, UIEdgeInsets by) {
   Release *release = _release ?: Release.builtIn;
   [self log:[NSString stringWithFormat:@"patching with Phigros++ %@", release.version]];
   dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+    [self log:gameFiles()];
     NSError *error;
     __block int shown = -1;
     __block NSString *current;

@@ -1,4 +1,5 @@
 #import <spawn.h>
+#import <sys/stat.h>
 #import <sys/wait.h>
 #import "draw.h"
 #import "patch.h"
@@ -65,6 +66,22 @@ void launch(NSString *identifier) {
   [[NSClassFromString(@"LSApplicationWorkspace") defaultWorkspace] openApplicationWithBundleID:identifier];
 }
 
+NSString *gameFiles(void) {
+  NSString *game = installed(GAME), *executable = info(game)[@"CFBundleExecutable"];
+  long long total = 0, compressed = 0;
+  NSString *main;
+  for (NSString *path in [NSFileManager.defaultManager subpathsAtPath:game]) {
+    struct stat file;
+    if (lstat([game stringByAppendingPathComponent:path].fileSystemRepresentation, &file)) continue;
+    BOOL packed = file.st_flags & UF_COMPRESSED;
+    total += file.st_size;
+    if (packed) compressed += file.st_size;
+    if ([path isEqual:executable]) main = [NSString stringWithFormat:@"%lld bytes%@", file.st_size, packed ? @" compressed" : @""];
+  }
+  return [NSString stringWithFormat:@"%@: %.2f GB, %.0f%% compressed by iOS, executable %@", game, total / 1e9,
+                                    100.0 * compressed / total, main];
+}
+
 static NSError *failure(NSString *why) {
   return [NSError errorWithDomain:@"phigros++" code:1 userInfo:@{NSLocalizedDescriptionKey : why}];
 }
@@ -96,26 +113,17 @@ static BOOL run(NSArray<NSString *> *command, NSError **error) {
   return NO;
 }
 
-// in parts, as the game has files of hundreds of MB and the bar follows them
-static BOOL copy(NSString *from, NSString *to, void (^wrote)(size_t size), NSError **error) {
-  NSInputStream *in = [NSInputStream inputStreamWithFileAtPath:from];
-  NSOutputStream *out = [NSOutputStream outputStreamToFileAtPath:to append:NO];
-  [in open];
-  [out open];
-  NSMutableData *buffer = [NSMutableData dataWithLength:1 << 20];
-  NSInteger size;
-  while ((size = [in read:buffer.mutableBytes maxLength:buffer.length]) > 0) {
-    for (NSInteger done = 0, part; done < size; done += part)
-      if ((part = [out write:(uint8_t *)buffer.bytes + done maxLength:size - done]) <= 0) {
-        *error = out.streamError ?: failure(@"the disk is full");
-        return NO;
-      }
-    wrote(size);
-  }
-  [out close];
-  if (size) *error = in.streamError;
-  NSNumber *mode = [NSFileManager.defaultManager attributesOfItemAtPath:from error:nil][NSFilePosixPermissions];
-  return !size && [NSFileManager.defaultManager setAttributes:@{NSFilePosixPermissions : mode} ofItemAtPath:to error:error];
+static unsigned long long sizeOf(NSString *path) {
+  return [NSFileManager.defaultManager attributesOfItemAtPath:path error:nil].fileSize;
+}
+
+// by ios itself, since reading the App Store's files here gave some of them empty on ios 15, without an error
+static BOOL copy(NSString *from, NSString *to, NSError **error) {
+  if (![NSFileManager.defaultManager copyItemAtPath:from toPath:to error:error]) return NO;
+  unsigned long long size = sizeOf(from), copied = sizeOf(to);
+  if (size == copied) return YES;
+  *error = failure([NSString stringWithFormat:@"%@: copied %llu of %llu bytes", from.lastPathComponent, copied, size]);
+  return NO;
 }
 
 static BOOL emptyCopy(NSError **error) {
@@ -130,8 +138,8 @@ static BOOL copyGame(NSString *game, NSString *executable, void (^progress)(doub
   NSArray<NSString *> *paths = [files subpathsOfDirectoryAtPath:game error:error];
   if (!paths) return NO;
   unsigned long long total = 0;
-  for (NSString *path in paths) total += [files attributesOfItemAtPath:[game stringByAppendingPathComponent:path] error:nil].fileSize;
-  __block unsigned long long done = 0;
+  for (NSString *path in paths) total += sizeOf([game stringByAppendingPathComponent:path]);
+  unsigned long long done = 0;
   for (NSString *path in paths) {
     NSString *from = [game stringByAppendingPathComponent:path], *to = [COPY stringByAppendingPathComponent:path];
     BOOL folder, ok;
@@ -139,8 +147,9 @@ static BOOL copyGame(NSString *game, NSString *executable, void (^progress)(doub
     if (folder) ok = [files createDirectoryAtPath:to withIntermediateDirectories:YES attributes:nil error:error];
     // left for fill, an unfinished copy being no app without them
     else if ([path isEqual:@"Info.plist"] || [path isEqual:executable]) ok = YES;
-    else ok = copy(from, to, ^(size_t size) { progress((double)(done += size) / total); }, error);
+    else ok = copy(from, to, error);
     if (!ok) return NO;
+    progress((double)(done += sizeOf(from)) / total);
   }
   return YES;
 }
@@ -193,7 +202,7 @@ static BOOL fill(NSDictionary<NSString *, NSData *> *libraries, void (^progress)
   // ios keeps an app's data by the name in its signature: with the game's, the copy would open the game's save, so it
   // only gets the executable's name once signed
   if (!(drawIcons(game, plist, error) &&
-        copy([game stringByAppendingPathComponent:name], fresh, ^(__unused size_t size) {}, error) &&
+        copy([game stringByAppendingPathComponent:name], fresh, error) &&
         [rights writeToURL:[NSURL fileURLWithPath:entitlements] error:error] &&
         run(@[ @"/var/jb/usr/bin/ldid", [@"-I" stringByAppendingString:PLUS], [@"-S" stringByAppendingString:entitlements], fresh ], error) &&
         [NSFileManager.defaultManager moveItemAtPath:fresh toPath:executable error:error] &&
