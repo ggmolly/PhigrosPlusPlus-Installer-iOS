@@ -21,7 +21,7 @@ static UIBezierPath *slanted(CGRect rect, CGFloat lean) {
 }
 
 NSData *badged(UIImage *icon, CGFloat size) {
-  // the tab in its own units: 60 wide, 40 high, leaning 12, with a + centred at (23, 20) and (42, 20)
+  // the tab in its own units: 60 wide, 40 high, leaning 12, with a + centered at (23, 20) and (42, 20)
   const CGFloat width = 60, height = 40, lean = 12, arm = 8, bar = 2.5, k = 0.52 * size / width;
   const CGRect tab = {{0.94 * size - width * k, 0.94 * size - height * k}, {width * k, height * k}};
   UIGraphicsImageRendererFormat *format = [UIGraphicsImageRendererFormat new];
@@ -123,10 +123,10 @@ NSData *badged(UIImage *icon, CGFloat size) {
 
 @end
 
-// the title screen's colours, a 3x3 grid read row by row
+// the title screen's colors, a 3x3 grid read row by row
 static const uint32_t COLOURS[] = {0xFF3D4450, 0xFF2A2433, 0xFF2C5356, 0xFF4A3A3C, 0xFF55303A,
                                    0xFF3A2C40, 0xFF35505A, 0xFF4A1C4C, 0xFF3F5A58};
-// each colour's glow, back to front: its index, centre and radii as fractions of the screen
+// each color's glow, back to front: its index, center and radii as fractions of the screen
 static const struct { int colour; CGFloat x, y, rx, ry; } SPOTS[] = {
     {8, 1, 1, .55, .6}, {6, 0, 1, .55, .6}, {2, 1, 0, .55, .6}, {0, 0, 0, .55, .6}, {5, 1.04, .5, .45, .55},
     {3, -.04, .5, .45, .55}, {7, .5, 1.06, .5, .5}, {1, .5, -.06, .5, .5}, {4, .5, .45, .55, .5}};
@@ -139,7 +139,7 @@ static const int DRIFT_STEPS = 48;
   CGSize _painted;
 }
 
-// the colours are painted once, small: stretched over the screen they blur by themselves
+// the colors are painted once, small: stretched over the screen they blur by themselves
 - (void)paint:(CGSize)size {
   CGSize small = {192, MAX(1, round(192 * size.height / size.width))};
   UIGraphicsImageRendererFormat *format = [UIGraphicsImageRendererFormat new];

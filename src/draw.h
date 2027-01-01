@@ -1,6 +1,6 @@
 #import <UIKit/UIKit.h>
 
-// 0xAARRGGBB, as the android installer writes its colours
+// 0xAARRGGBB, as the android installer writes its colors
 UIColor *argb(uint32_t colour);
 // the game's icon at a size in pixels with the ++ tab in its corner, like mod/scripts/icon.py, as a png
 NSData *badged(UIImage *icon, CGFloat size);
@@ -16,6 +16,6 @@ NSData *badged(UIImage *icon, CGFloat size);
 @property(nonatomic) BOOL sweeping;
 @end
 
-/** the backdrop of phigros.tools and of the game's menus: nine blurred colours, and a few lights drifting over them */
+/** the backdrop of phigros.tools and of the game's menus: nine blurred colors, and a few lights drifting over them */
 @interface Fog : UIView
 @end

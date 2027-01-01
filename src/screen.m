@@ -3,7 +3,7 @@
 #import "draw.h"
 #import "patch.h"
 
-// phigros.tools' colours: glass panels and their hairline, text, secondary and faint text, what went well, and the
+// phigros.tools' colors: glass panels and their hairline, text, secondary and faint text, what went well, and the
 // game state's
 enum : uint32_t {
   PANEL = 0x800A050C, HAIRLINE = 0x1FFFFFFF, INK = 0xFFFFFFFF, MUTED = 0xA8FFFFFF,
@@ -235,7 +235,7 @@ static void fill(UIView *outer, UIView *inner, UIEdgeInsets by) {
 }
 
 // a wide screen (a tablet held sideways) puts the details beside the installer, a narrow one under it. either way the
-// content stays readable: centred, and no wider than it needs
+// content stays readable: centered, and no wider than it needs
 - (void)viewDidLayoutSubviews {
   [super viewDidLayoutSubviews];
   CGSize size = self.view.bounds.size;
