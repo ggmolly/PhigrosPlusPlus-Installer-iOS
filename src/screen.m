@@ -381,7 +381,7 @@ static void fill(UIView *outer, UIView *inner, UIEdgeInsets by) {
       self->_bar.sweeping = NO;
       self->_bar.alpha = ok;
       self->_percent.text = @"";
-      [self say:ok ? @"Phigros++ is installed." : [@"Patching failed: " stringByAppendingString:error.localizedDescription] in:ok ? GLOW : NEGATIVE];
+      [self say:ok ? @"Phigros++ is installed." : [@"Couldn't install Phigros++: " stringByAppendingString:error.localizedDescription] in:ok ? GLOW : NEGATIVE];
       UIApplication.sharedApplication.idleTimerDisabled = NO;
       [self refresh];
     });

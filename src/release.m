@@ -23,6 +23,15 @@ static NSError *failure(NSString *why) {
   return [NSError errorWithDomain:@"phigros++" code:1 userInfo:@{NSLocalizedDescriptionKey : why}];
 }
 
+// foundation only says that the file couldn't be opened, which reads as a problem of the device
+static NSData *download(NSURL *url, NSError **error) {
+  NSError *why;
+  NSData *data = [NSData dataWithContentsOfURL:url options:0 error:&why];
+  if (!data) *error = [NSError errorWithDomain:@"phigros++" code:1 userInfo:@{
+    NSLocalizedDescriptionKey : @"the download failed. Check your connection, then try again.", NSUnderlyingErrorKey : why }];
+  return data;
+}
+
 static NSData *resource(NSString *name) {
   return [NSData dataWithContentsOfFile:[NSBundle.mainBundle pathForResource:name ofType:nil]];
 }
@@ -40,7 +49,7 @@ static BOOL trusted(NSData *signedPack) {
 // discord's sdk binds CMCopyDictionaryOfAttachments to libswiftCoreMedia, which older ios (16) doesn't give it from: its
 // lazy bind looks it up in every loaded image instead (BIND_SPECIAL_DYLIB_FLAT_LOOKUP), as mod/scripts/ipa.ts does
 static NSData *discordSDK(NSURL *url, NSString *sha256, NSError **error) {
-  NSMutableData *sdk = [NSMutableData dataWithContentsOfURL:url options:0 error:error];
+  NSMutableData *sdk = [download(url, error) mutableCopy];
   if (!sdk) return nil;
   uint8_t digest[CC_SHA256_DIGEST_LENGTH];
   CC_SHA256(sdk.bytes, (CC_LONG)sdk.length, digest);
@@ -121,7 +130,7 @@ static NSData *discordSDK(NSURL *url, NSString *sha256, NSError **error) {
 // of the sdk next to the pack
 - (NSDictionary<NSString *, NSData *> *)librariesFor:(NSString *)game error:(NSError **)error {
   NSURL *url = [NSURL URLWithString:[_download stringByAppendingString:@"phigrospp.ios"]];
-  NSData *pack = _download ? [NSData dataWithContentsOfURL:url options:0 error:error] : resource(@"phigrospp.ios");
+  NSData *pack = _download ? download(url, error) : resource(@"phigrospp.ios");
   if (!pack) return nil;
   if (!trusted(pack)) {
     *error = failure(@"the release isn't signed by the release key");

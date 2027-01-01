@@ -126,6 +126,19 @@ static BOOL copy(NSString *from, NSString *to, NSError **error) {
   return NO;
 }
 
+static unsigned long long totalOf(NSString *folder, NSArray<NSString *> *paths) {
+  unsigned long long total = 0;
+  for (NSString *path in paths) total += sizeOf([folder stringByAppendingPathComponent:path]);
+  return total;
+}
+
+static BOOL isFull(NSError *error) {
+  for (; error; error = error.userInfo[NSUnderlyingErrorKey])
+    if (([error.domain isEqual:NSCocoaErrorDomain] && error.code == NSFileWriteOutOfSpaceError) ||
+        ([error.domain isEqual:NSPOSIXErrorDomain] && error.code == ENOSPC)) return YES;
+  return NO;
+}
+
 static BOOL emptyCopy(NSError **error) {
   NSFileManager *files = NSFileManager.defaultManager;
   for (NSString *name in [files contentsOfDirectoryAtPath:COPY error:error])
@@ -137,9 +150,7 @@ static BOOL copyGame(NSString *game, NSString *executable, void (^progress)(doub
   NSFileManager *files = NSFileManager.defaultManager;
   NSArray<NSString *> *paths = [files subpathsOfDirectoryAtPath:game error:error];
   if (!paths) return NO;
-  unsigned long long total = 0;
-  for (NSString *path in paths) total += sizeOf([game stringByAppendingPathComponent:path]);
-  unsigned long long done = 0;
+  unsigned long long total = totalOf(game, paths), done = 0;
   for (NSString *path in paths) {
     NSString *from = [game stringByAppendingPathComponent:path], *to = [COPY stringByAppendingPathComponent:path];
     BOOL folder, ok;
@@ -219,5 +230,12 @@ BOOL patch(Release *release, void (^progress)(NSString *step, double fraction), 
   if (!libraries || !emptyCopy(error)) return NO;
   if (fill(libraries, progress, error)) return YES;
   emptyCopy(NULL);
+  if (isFull(*error)) {
+    NSString *game = installed(GAME);
+    double needed = totalOf(game, [NSFileManager.defaultManager subpathsAtPath:game]) / 1e9;
+    *error = [NSError errorWithDomain:@"phigros++" code:1 userInfo:@{
+      NSLocalizedDescriptionKey : [NSString stringWithFormat:@"not enough storage. It needs up to %.2f GB. Free up some space, then try again.", needed],
+      NSUnderlyingErrorKey : *error }];
+  }
   return NO;
 }
